@@ -1,0 +1,134 @@
+/* Calmami brand styles. Palette + animations ported from calmami.jsx (visual reference of record). */
+
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --cream: #FBF6F0;
+  --linen: #F3ECE2;
+  --sand: #E8DDD0;
+  --terracotta: #C4735B;
+  --terra-soft: #FAECE6;
+  --sage: #7A9E86;
+  --sage-soft: #ECF3EE;
+  --ocean: #5E8E9F;
+  --ocean-soft: #E6F0F3;
+  --ink: #2E2925;
+  --warm: #6B5D52;
+  --muted: #9B8E82;
+  --white: #FFFFFF;
+
+  --serif: "Libre Baskerville", "Palatino Linotype", Palatino, Georgia, serif;
+  --display: "Playfair Display", "Palatino Linotype", Palatino, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body, #root {
+  padding: 0;
+  background: linear-gradient(175deg, var(--cream) 0%, var(--linen) 100%);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+}
+
+/* Animations */
+@keyframes blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 0; } }
+@keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.6); opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes softIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gentleBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+.rise { animation: rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) forwards; opacity: 0; }
+.soft-in { animation: softIn 1.2s ease forwards; }
+.breathe { animation: gentleBreathe 5s ease-in-out infinite; }
+
+/* Staggered reveal delays — apply to children of a .rise container or alongside .rise */
+.d1 { animation-delay: 0.1s; }
+.d2 { animation-delay: 0.25s; }
+.d3 { animation-delay: 0.4s; }
+.d4 { animation-delay: 0.6s; }
+.d5 { animation-delay: 0.8s; }
+
+/* Pill buttons */
+.pill {
+  padding: 12px 22px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  letter-spacing: 0.2px;
+}
+.pill:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+.pill:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.pill-main { background: var(--terracotta); color: #fff; }
+.pill-soft { background: var(--ocean-soft); color: var(--ocean); }
+.pill-warm { background: var(--terra-soft); color: var(--terracotta); }
+.pill-sage { background: var(--sage-soft); color: var(--sage); }
+.pill-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--sand); }
+.pill-ghost:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+/* Suggestions */
+.sug {
+  padding: 10px 18px;
+  border-radius: 100px;
+  border: 1.5px solid var(--sand);
+  background: var(--white);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--warm);
+  transition: all 0.2s ease;
+  line-height: 1.3;
+}
+.sug:hover { border-color: var(--terracotta); color: var(--terracotta); background: var(--terra-soft); }
+
+/* Form field */
+.field {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1.5px solid var(--sand);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  background: var(--white);
+  transition: border-color 0.25s ease;
+  color: var(--ink);
+}
+.field:focus { border-color: var(--terracotta); }
+.field::placeholder { color: var(--muted); }
+
+textarea.field {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.6;
+}
+
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%239B8E82' d='M6 8L0 0h12z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+/* Display + serif helpers */
+.display { font-family: var(--display); font-weight: 500; letter-spacing: -0.3px; }
+.eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+/* Personal note allowed-tags styling */
+.personal-note p { margin: 0 0 10px; line-height: 1.75; font-size: 15px; }
+.personal-note ul { padding-left: 22px; margin: 0 0 10px; }
+.personal-note li { margin-bottom: 6px; line-height: 1.65; font-size: 15px; }
+.personal-note strong { color: var(--ink); }
+.personal-note em { font-style: italic; color: var(--warm); }

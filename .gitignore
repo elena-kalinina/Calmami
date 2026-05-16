@@ -1,0 +1,34 @@
+# Session storage (runtime, not committed)
+backend/data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.local
+
+# Node
+node_modules/
+dist/
+.npmrc.local
+
+# Editor
+.idea/
+.vscode/
+.DS_Store
+
+# Local data
+backend/data/
+cases/sessions/*.json
+!cases/sessions/.gitkeep
+
+# Internal planning docs (not for public repo)
+BATTLE_PLAN.md
+PITCH.md
+IMPLEMENTATION_NOTES.md
+
+# Build artefacts
+*.log
