@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calmami — Doctor Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+  :root {
+    --cream:     #faf7f2;
+    --linen:     #f3ede3;
+    --sand:      #e8ddd0;
+    --terracotta:#c4714a;
+    --sage:      #7a9e7e;
+    --ocean:     #4a7fa5;
+    --ink:       #2c2825;
+    --muted:     #7a7068;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; gap: 10px;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--sand);
+    background: var(--cream);
+  }
+  .logo-heart {
+    width: 32px; height: 32px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--terracotta);
+    letter-spacing: -0.3px;
+  }
+  .nav-tag {
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--sand);
+    border-radius: 20px; padding: 2px 10px;
+    margin-left: 4px;
+  }
+
+  /* LAYOUT */
+  .page { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--ocean); margin-bottom: 10px;
+    font-family: 'Libre Baskerville', serif;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px; font-weight: 600; line-height: 1.3;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  .subtitle {
+    font-size: 15px; color: var(--muted); line-height: 1.75;
+    margin-bottom: 36px;
+  }
+
+  /* FORM */
+  .row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .field {
+    width: 100%;
+    border: 1.5px solid var(--sand);
+    border-radius: 12px;
+    background: white;
+    padding: 13px 16px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field:focus { border-color: var(--ocean); }
+  textarea.field { min-height: 130px; resize: vertical; }
+  select.field { max-width: 160px; flex-shrink: 0; cursor: pointer; }
+
+  .btn {
+    width: 100%;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 17px 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity .2s, transform .15s;
+  }
+  .btn:hover { opacity: .9; transform: translateY(-1px); }
+  .btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+  /* PIPELINE OVERLAY */
+  #pipeline {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 24px 40px;
+    text-align: center;
+  }
+  .spinner {
+    width: 64px; height: 64px;
+    border: 4px solid var(--sand);
+    border-top-color: var(--terracotta);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 32px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pipeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .pipeline-sub {
+    font-size: 14px; color: var(--muted);
+    margin-bottom: 36px;
+  }
+  .steps { list-style: none; text-align: left; width: 100%; max-width: 400px; }
+  .steps li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--linen);
+    font-size: 14px; color: var(--muted);
+    transition: color .4s;
+  }
+  .steps li.active { color: var(--ink); }
+  .steps li.done { color: var(--sage); }
+  .step-icon { font-size: 18px; width: 24px; text-align: center; }
+
+  /* QR PANEL */
+  #qr-panel {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .qr-card {
+    background: white;
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.08);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .qr-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--ink);
+  }
+  .qr-sub { font-size: 13px; color: var(--muted); margin-top: -12px; }
+  #qr-canvas { border-radius: 8px; }
+  .pill-tag {
+    background: var(--linen);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px; color: var(--muted);
+    letter-spacing: .5px;
+  }
+
+  /* FADE */
+  .fade-in { animation: fadeUp .6s ease both; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-heart">🤍</div>
+  <span class="logo-text">Calmami</span>
+  <span class="nav-tag">For care teams</span>
+</nav>
+
+<!-- FORM -->
+<div class="page" id="form-panel">
+  <p class="eyebrow">For the care team</p>
+  <h1>Create a patient companion</h1>
+  <p class="subtitle">
+    Paste your clinical note. Calmami will prepare a calm, visual,
+    voice-enabled briefing for your patient and give you back a QR code to send them.
+  </p>
+
+  <form id="doctor-form">
+    <div class="row">
+      <input class="field" id="patient-name" placeholder="Patient first name" value="" />
+      <select class="field" id="language">
+        <option value="en" selected>English</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px">
+      <input class="field" id="procedure" placeholder="Procedure (e.g. 'Total knee replacement')" value="" />
+    </div>
+    <div style="margin-bottom:14px">
+      <textarea class="field" id="note" placeholder="Paste your clinical note here..."></textarea>
+    </div>
+    <button class="btn" type="submit" id="submit-btn">Create QR code</button>
+  </form>
+</div>
+
+<!-- PIPELINE -->
+<div class="page" id="pipeline">
+  <div class="spinner"></div>
+  <p class="pipeline-title">Preparing Alex's companion…</p>
+  <p class="pipeline-sub">This usually takes 30–60 seconds</p>
+  <ul class="steps" id="steps-list">
+    <li id="step-1"><span class="step-icon">🔍</span> Searching authoritative medical sources</li>
+    <li id="step-2"><span class="step-icon">🧠</span> Synthesising personalised briefing</li>
+    <li id="step-3"><span class="step-icon">🫀</span> Writing personal note for Alex</li>
+    <li id="step-4"><span class="step-icon">🎲</span> Generating 3D anatomy models</li>
+    <li id="step-5"><span class="step-icon">🎙️</span> Preparing voice narration</li>
+    <li id="step-6"><span class="step-icon">✅</span> QR code ready</li>
+  </ul>
+</div>
+
+<!-- QR -->
+<div class="page" id="qr-panel">
+  <div class="qr-card fade-in">
+    <p class="qr-label">Alex's companion is ready</p>
+    <p class="qr-sub">Scan to open · Total knee replacement</p>
+    <canvas id="qr-canvas"></canvas>
+    <span class="pill-tag">calmami.app/session/alex</span>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// Change these to match the demo session you want the QR to point to
+const SESSION_URL = "http://localhost:5173/session/6db9f9c77c";
+
+// Pre-filled demo content — will be typewritten into the form
+const DEMO = {
+  name:      "Alex",
+  procedure: "Total knee replacement",
+  note:      "Patient presents with severe tricompartmental osteoarthritis right knee, Kellgren-Lawrence grade IV. Conservative management exhausted. Planned: elective total knee arthroplasty with cemented prosthesis.",
+  language:  "en",
+};
+
+// Pipeline step timings (ms from clicking submit)
+const STEP_TIMES = [1000, 5000, 9000, 14000, 24000, 31000];
+// Total time before QR appears
+const QR_DELAY = 33000;
+
+// ── TYPEWRITER ────────────────────────────────────────────────────────────────
+function typeInto(el, text, speed, done) {
+  let i = 0;
+  function tick() {
+    if (i < text.length) {
+      el.value += text[i++];
+      setTimeout(tick, speed + Math.random() * speed * 0.5);
+    } else {
+      done && done();
+    }
+  }
+  tick();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  const nameEl  = document.getElementById("patient-name");
+  const procEl  = document.getElementById("procedure");
+  const noteEl  = document.getElementById("note");
+  const langEl  = document.getElementById("language");
+
+  // Auto-type demo content after a short pause
+  setTimeout(() => {
+    typeInto(nameEl, DEMO.name, 60, () => {
+      langEl.value = DEMO.language;
+      setTimeout(() => {
+        typeInto(procEl, DEMO.procedure, 40, () => {
+          setTimeout(() => typeInto(noteEl, DEMO.note, 25), 300);
+        });
+      }, 300);
+    });
+  }, 800);
+});
+
+// ── FORM SUBMIT ───────────────────────────────────────────────────────────────
+document.getElementById("doctor-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  startPipeline();
+});
+
+function startPipeline() {
+  document.getElementById("form-panel").style.display  = "none";
+  document.getElementById("pipeline").style.display    = "flex";
+
+  const steps = document.querySelectorAll("#steps-list li");
+
+  STEP_TIMES.forEach((t, i) => {
+    setTimeout(() => {
+      if (i > 0) steps[i - 1].classList.add("done");
+      steps[i].classList.add("active");
+    }, t);
+  });
+
+  setTimeout(showQR, QR_DELAY);
+}
+
+function showQR() {
+  document.getElementById("pipeline").style.display  = "none";
+  document.getElementById("qr-panel").style.display  = "flex";
+
+  QRCode.toCanvas(document.getElementById("qr-canvas"), SESSION_URL, {
+    width: 220,
+    margin: 2,
+    color: { dark: "#2c2825", light: "#ffffff" },
+  });
+}
+</script>
+</body>
+</html>

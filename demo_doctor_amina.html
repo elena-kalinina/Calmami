@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calmami — Démo Amina</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+  :root {
+    --cream:     #faf7f2;
+    --linen:     #f3ede3;
+    --sand:      #e8ddd0;
+    --terracotta:#c4714a;
+    --sage:      #7a9e7e;
+    --ocean:     #4a7fa5;
+    --ink:       #2c2825;
+    --muted:     #7a7068;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  nav {
+    display: flex; align-items: center; gap: 10px;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--sand);
+    background: var(--cream);
+  }
+  .logo-heart {
+    width: 32px; height: 32px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--terracotta); letter-spacing: -0.3px;
+  }
+  .nav-tag {
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--sand);
+    border-radius: 20px; padding: 2px 10px; margin-left: 4px;
+  }
+  .page { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--ocean); margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px; font-weight: 600; line-height: 1.3;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  .subtitle { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 36px; }
+  .row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .field {
+    width: 100%;
+    border: 1.5px solid var(--sand); border-radius: 12px;
+    background: white; padding: 13px 16px;
+    font-family: 'Libre Baskerville', serif; font-size: 14.5px;
+    color: var(--ink); outline: none; transition: border-color .2s;
+  }
+  .field:focus { border-color: var(--ocean); }
+  textarea.field { min-height: 130px; resize: vertical; }
+  select.field { max-width: 160px; flex-shrink: 0; cursor: pointer; }
+  .btn {
+    width: 100%; background: var(--terracotta); color: white;
+    border: none; border-radius: 50px; padding: 17px 28px;
+    font-family: 'Playfair Display', serif; font-size: 16px;
+    cursor: pointer; margin-top: 8px; transition: opacity .2s, transform .15s;
+  }
+  .btn:hover { opacity: .9; transform: translateY(-1px); }
+  #pipeline {
+    display: none; flex-direction: column;
+    align-items: center; padding: 60px 24px 40px; text-align: center;
+  }
+  .spinner {
+    width: 64px; height: 64px;
+    border: 4px solid var(--sand); border-top-color: var(--terracotta);
+    border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 32px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pipeline-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--ink); margin-bottom: 8px; }
+  .pipeline-sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+  .steps { list-style: none; text-align: left; width: 100%; max-width: 400px; }
+  .steps li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--linen);
+    font-size: 14px; color: var(--muted); transition: color .4s;
+  }
+  .steps li.active { color: var(--ink); }
+  .steps li.done { color: var(--sage); }
+  .step-icon { font-size: 18px; width: 24px; text-align: center; }
+  #qr-panel {
+    display: none; flex-direction: column;
+    align-items: center; padding: 48px 24px; text-align: center;
+  }
+  .qr-card {
+    background: white; border-radius: 24px; padding: 36px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.08);
+    display: inline-flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .qr-label { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--ink); }
+  .qr-sub { font-size: 13px; color: var(--muted); margin-top: -12px; }
+  #qr-canvas { border-radius: 8px; }
+  .pill-tag {
+    background: var(--linen); border-radius: 20px;
+    padding: 6px 16px; font-size: 12px; color: var(--muted); letter-spacing: .5px;
+  }
+  .fade-in { animation: fadeUp .6s ease both; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-heart">🤍</div>
+  <span class="logo-text">Calmami</span>
+  <span class="nav-tag">Pour l'équipe soignante</span>
+</nav>
+
+<div class="page" id="form-panel">
+  <p class="eyebrow">Pour l'équipe soignante</p>
+  <h1>Créer un compagnon patient</h1>
+  <p class="subtitle">
+    Collez votre note clinique. Calmami prépare un bilan visuel, vocal et
+    personnalisé pour votre patiente et vous remet un QR code à lui envoyer.
+  </p>
+
+  <form id="doctor-form">
+    <div class="row">
+      <input class="field" id="patient-name" placeholder="Prénom du patient" value="" />
+      <select class="field" id="language">
+        <option value="en">English</option>
+        <option value="fr" selected>Français</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px">
+      <input class="field" id="procedure" placeholder="Intervention (ex. « Résection de méningiome frontal »)" value="" />
+    </div>
+    <div style="margin-bottom:14px">
+      <textarea class="field" id="note" placeholder="Collez votre note clinique ici…"></textarea>
+    </div>
+    <button class="btn" type="submit" id="submit-btn">Créer le QR code</button>
+  </form>
+</div>
+
+<div class="page" id="pipeline">
+  <div class="spinner"></div>
+  <p class="pipeline-title">Préparation du compagnon d'Amina…</p>
+  <p class="pipeline-sub">Environ 30 à 60 secondes</p>
+  <ul class="steps" id="steps-list">
+    <li id="step-1"><span class="step-icon">🔍</span> Recherche dans les bases médicales de référence</li>
+    <li id="step-2"><span class="step-icon">🧠</span> Synthèse du bilan personnalisé</li>
+    <li id="step-3"><span class="step-icon">💌</span> Rédaction de la note personnelle pour Amina</li>
+    <li id="step-4"><span class="step-icon">🎲</span> Génération des modèles 3D anatomiques</li>
+    <li id="step-5"><span class="step-icon">🎙️</span> Préparation de la narration vocale</li>
+    <li id="step-6"><span class="step-icon">✅</span> QR code prêt</li>
+  </ul>
+</div>
+
+<div class="page" id="qr-panel">
+  <div class="qr-card fade-in">
+    <p class="qr-label">Le compagnon d'Amina est prêt</p>
+    <p class="qr-sub">Scanner pour ouvrir · Résection de méningiome frontal</p>
+    <canvas id="qr-canvas"></canvas>
+    <span class="pill-tag">calmami.app/session/amina</span>
+  </div>
+</div>
+
+<script>
+const SESSION_URL = "http://localhost:5173/session/b3d2747691";
+
+const DEMO = {
+  name:      "Amina",
+  procedure: "Résection de méningiome du lobe frontal",
+  note:      "Patiente de 42 ans présentant un méningiome du lobe frontal droit de 3,2 cm, grade WHO I, découvert fortuitement sur IRM cérébrale. Syndrome frontal débutant avec ralentissement idéomoteur. Pas d'œdème périlésionnel significatif. Indication chirurgicale retenue en RCP neuro-oncologique. Planifié : craniotomie frontale droite avec exérèse sous neuronavigation et monitoring électrophysiologique peropératoire.",
+  language:  "fr",
+};
+
+const STEP_TIMES = [1000, 5000, 9000, 14000, 24000, 31000];
+const QR_DELAY   = 33000;
+
+function typeInto(el, text, speed, done) {
+  let i = 0;
+  function tick() {
+    if (i < text.length) {
+      el.value += text[i++];
+      setTimeout(tick, speed + Math.random() * speed * 0.4);
+    } else { done && done(); }
+  }
+  tick();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const nameEl = document.getElementById("patient-name");
+  const procEl = document.getElementById("procedure");
+  const noteEl = document.getElementById("note");
+  const langEl = document.getElementById("language");
+
+  setTimeout(() => {
+    typeInto(nameEl, DEMO.name, 60, () => {
+      langEl.value = DEMO.language;
+      setTimeout(() => {
+        typeInto(procEl, DEMO.procedure, 35, () => {
+          setTimeout(() => typeInto(noteEl, DEMO.note, 20), 300);
+        });
+      }, 300);
+    });
+  }, 800);
+});
+
+document.getElementById("doctor-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  document.getElementById("form-panel").style.display = "none";
+  document.getElementById("pipeline").style.display   = "flex";
+
+  const steps = document.querySelectorAll("#steps-list li");
+  STEP_TIMES.forEach((t, i) => {
+    setTimeout(() => {
+      if (i > 0) steps[i - 1].classList.add("done");
+      steps[i].classList.add("active");
+    }, t);
+  });
+
+  setTimeout(() => {
+    document.getElementById("pipeline").style.display  = "none";
+    document.getElementById("qr-panel").style.display  = "flex";
+    QRCode.toCanvas(document.getElementById("qr-canvas"), SESSION_URL, {
+      width: 220, margin: 2,
+      color: { dark: "#2c2825", light: "#ffffff" },
+    });
+  }, QR_DELAY);
+});
+</script>
+</body>
+</html>

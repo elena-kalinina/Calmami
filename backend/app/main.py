@@ -10,10 +10,16 @@ from __future__ import annotations
 
 import base64
 from typing import Any
+from urllib.parse import unquote
+
+import httpx
+
+from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 
 from . import store
 from .config import get_settings
@@ -41,6 +47,9 @@ def build_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    _3d_dir = Path(__file__).resolve().parents[1] / "3d_images"
+    if _3d_dir.exists():
+        app.mount("/3d_images", StaticFiles(directory=str(_3d_dir)), name="3d_images")
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
@@ -145,6 +154,17 @@ def build_app() -> FastAPI:
             "audio_b64": base64.b64encode(audio_out).decode("ascii"),
             "audio_mime": audio_mime,
         }
+
+    @app.get("/proxy-image")
+    async def proxy_image(url: str) -> Response:
+        """Proxy external images to avoid hotlink-blocking (e.g. Cleveland Clinic 403 with Referer)."""
+        target = unquote(url)
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+            r = await client.get(target, headers={"User-Agent": "Mozilla/5.0 Calmami/1.0"})
+        if r.status_code != 200:
+            raise HTTPException(status_code=502, detail=f"Upstream returned {r.status_code}")
+        mime = r.headers.get("content-type", "image/jpeg").split(";")[0]
+        return Response(content=r.content, media_type=mime)
 
     return app
 

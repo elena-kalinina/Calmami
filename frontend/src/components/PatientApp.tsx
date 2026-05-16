@@ -391,7 +391,7 @@ function StageView({
       <div className="rise d2" style={{ margin: "20px 0 24px" }}>
         <ModelViewer
           src={stage.glb_url}
-          fallbackImage={stage.support_image_url}
+          fallbackImage={`/api/proxy-image?url=${encodeURIComponent(stage.support_image_url)}`}
           title={stage.title}
           tone={tone}
         />
@@ -415,7 +415,7 @@ function StageView({
       {stage.support_image_url && stage.glb_url && (
         <div className="rise d4" style={{ marginBottom: 24 }}>
           <img
-            src={stage.support_image_url}
+            src={`/api/proxy-image?url=${encodeURIComponent(stage.support_image_url)}`}
             alt={`reference for ${stage.title}`}
             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
             style={{
