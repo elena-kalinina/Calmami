@@ -16,7 +16,7 @@ The active visual reference of record is [`calmami.jsx`](calmami.jsx). The earli
 
 - Frontend: React + Vite + TypeScript, `<model-viewer>` for GLB rendering, brand ported from [`calmami.jsx`](calmami.jsx) (Playfair Display + Libre Baskerville, cream / linen / sand / terracotta / sage / ocean palette)
 - Backend: Python FastAPI (async)
-- LLM: OpenAI `gpt-4o` with structured outputs (`response_format=SessionBundle`)
+- LLM: OpenAI `gpt-5.1` with structured outputs (`response_format=SessionBundle`)
 - Research: Tavily, scoped to authoritative medical domains
 - 3D: fal.ai Tripo3D (text-to-3D → GLB)
 - Voice: Gradium TTS (Olivia EN / Claire FR) + SLNG STT (Deepgram Nova 3 Medical) with OpenAI Whisper fallback
@@ -106,12 +106,9 @@ Backend:
 
 | ID | Language | Procedure |
 |---|---|---|
-| `brain_tumor` | EN | Frontal lobe benign tumour resection |
 | `knee_meniscus` | EN | Arthroscopic partial meniscectomy |
 | `heart_bypass` | EN | Coronary artery bypass grafting |
 | `brain_tumor_fr` | FR | Résection d'un méningiome du lobe frontal |
-| `knee_meniscus_fr` | FR | Méniscectomie partielle arthroscopique |
-| `heart_bypass_fr` | FR | Pontage aorto-coronarien |
 
 ## The framing line
 
